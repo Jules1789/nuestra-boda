@@ -1,0 +1,40 @@
+/* Entrada: la cabaña en acuarela. Las medidas van en unidades del dibujo × --u (la calcula js/puerta.js). */
+.puerta { position: fixed; inset: 0; z-index: 110; overflow: hidden; background: #b9d9e4; color: #35242b; text-align: center; -webkit-tap-highlight-color: transparent; }
+.puerta .escena { position: absolute; left: var(--x, 0); top: var(--y, 0); width: calc(var(--w) * var(--u) * 1px); height: calc(var(--h) * var(--u) * 1px); transform-origin: calc((540 - var(--bx)) * var(--u) * 1px) calc((1210 - var(--by)) * var(--u) * 1px); visibility: hidden; }
+.puerta.lista .escena { visibility: visible; }
+.puerta .escena > *, .puerta .hoja { position: absolute; }
+.puerta .casa, .puerta .casa img { inset: 0; width: 100%; height: 100%; display: block; max-width: none; }
+.puerta .en { left: calc((var(--ax) - var(--bx)) * var(--u) * 1px); top: calc((var(--ay) - var(--by)) * var(--u) * 1px); width: calc(var(--aw) * var(--u) * 1px); height: calc(var(--ah) * var(--u) * 1px); max-width: none; }
+.puerta .vano { --ax: 458; --ay: 1056; --aw: 164; --ah: 294; perspective: calc(520 * var(--u) * 1px); overflow: hidden; background: #f3c987; }
+.puerta .foto { position: absolute; inset: 0; background-size: cover; background-position: 50% 30%; }
+.puerta .foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 14, 6, .4), rgba(20, 14, 6, .16) 38%, rgba(20, 14, 6, .45)); }
+.puerta .hoja { top: 0; width: 50.61%; height: 100%; max-width: none; backface-visibility: visible; }
+.puerta .izq { left: 0; transform-origin: 3% 50%; }
+.puerta .der { right: 0; transform-origin: 97% 50%; }
+.puerta .cerca { --ax: 330; --ay: 950; --aw: 420; --ah: 470; opacity: 0; }
+
+.puerta .letrero { position: absolute; left: 0; right: 0; top: max(5.5svh, env(safe-area-inset-top)); padding: 0 18px; transition: opacity .45s; }
+.puerta .names { font-size: calc(min(15vw, 7.6svh, 5.4rem) * var(--ns, 1)); margin: 0; text-wrap: balance; }
+.puerta .names .amp { color: #6d2f3c; }
+.puerta .fecha { font-style: italic; font-size: clamp(1.1rem, 2.7svh, 1.6rem); line-height: 1.3; margin: .55em 0 0; }
+.puerta .para { font-size: clamp(1rem, 2.2svh, 1.25rem); line-height: 1.35; margin: .3em 0 0; }
+.puerta .espera { opacity: 0; }
+
+/* El botón es la puerta completa; su texto queda sobre el camino */
+.puerta .tocar { --ax: 440; --ay: 1040; --aw: 200; --ah: 330; min-width: 88px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 45% 45% 0 0 / 28% 28% 0 0; }
+.puerta .tocar:focus-visible { outline: 3px solid #35242b; outline-offset: 6px; }
+.puerta .tocar[disabled] { cursor: progress; }
+.puerta .tocar span { position: absolute; left: 50%; top: calc(100% + 30 * var(--u) * 1px); transform: translateX(-50%); white-space: nowrap; padding: .42em 1.1em .5em; border-radius: 999px; background: #fffaf0; box-shadow: 0 6px 18px -10px rgba(60, 40, 10, .7); font: 400 clamp(1.35rem, 3svh, 1.7rem)/1.1 var(--script); transition: opacity .3s; }
+.puerta .tocar:not([disabled]):hover span { background: #fff; }
+.puerta.abriendo .letrero, .puerta.abriendo .tocar span { opacity: 0; }
+.puerta.abriendo { pointer-events: none; }
+
+/* Invita a tocar: la puerta se entreabre un poquito */
+.puerta.activa:not(.abriendo) .izq { animation: entreabre-izq 4.2s ease-in-out 1s infinite; }
+.puerta.activa:not(.abriendo) .der { animation: entreabre-der 4.2s ease-in-out 1s infinite; }
+@keyframes entreabre-izq { 0%, 55%, 100% { transform: none; } 72%, 80% { transform: rotateY(13deg); } }
+@keyframes entreabre-der { 0%, 55%, 100% { transform: none; } 72%, 80% { transform: rotateY(-13deg); } }
+
+html.con-puerta, html.con-puerta body { overflow: hidden; }
+html.con-puerta .loading { display: none; }
+html.con-puerta .hero-inner { animation: none; opacity: 0; }

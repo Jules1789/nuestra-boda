@@ -76,29 +76,41 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; }
 .hero.has-photo .countdown div { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .35); }
 .hero.has-photo .names, .hero.has-photo .hero-date { text-shadow: 0 2px 18px rgba(0, 0, 0, .35); }
 
-/* Paisaje animado */
-.landscape { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: min(46vh, 420px); z-index: -1; pointer-events: none; }
-.hero.has-photo .landscape .far, .hero.has-photo .landscape .mist, .hero.has-photo .landscape .clouds, .hero.has-photo .landscape .sun { opacity: .55; }
-.landscape .layer { transform-box: view-box; animation: rise-layer 1.6s cubic-bezier(.2, .7, .2, 1) both; }
-.landscape .far { animation-delay: .1s; } .landscape .mid { animation-delay: .3s; } .landscape .near { animation-delay: .5s; } .landscape .front { animation-delay: .7s; }
-@keyframes rise-layer { from { transform: translateY(90px); opacity: 0; } }
-.landscape .drift { animation: drift 120s linear infinite; }
-@keyframes drift { to { transform: translateX(-1440px); } }
-.landscape .mist { animation: mist 26s ease-in-out infinite alternate; }
-@keyframes mist { from { transform: translateX(-120px); opacity: .5; } to { transform: translateX(120px); opacity: .9; } }
-.landscape .cloud { animation: cloud 70s linear infinite; }
-.landscape .c2 { animation-duration: 95s; animation-delay: -40s; }
-@keyframes cloud { from { transform: translateX(-500px); } to { transform: translateX(1700px); } }
-.landscape .sun { transform-box: fill-box; transform-origin: center; animation: sunrise 3s ease-out both, glow 7s ease-in-out 3s infinite alternate; }
-@keyframes sunrise { from { transform: translateY(140px); opacity: 0; } }
-@keyframes glow { to { transform: scale(1.08); } }
-.landscape .bird { animation: fly 24s linear infinite; }
-.landscape .b1 { animation-delay: -2s; } .landscape .b2 { animation-delay: -6s; animation-duration: 28s; } .landscape .b3 { animation-delay: -13s; animation-duration: 32s; }
-@keyframes fly { 0% { transform: translate(-60px, 150px); } 50% { transform: translate(720px, 90px); } 100% { transform: translate(1520px, 130px); } }
-.pine { fill: var(--n-pine); }
-.landscape .pine-g { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .9s cubic-bezier(.3, 1.4, .5, 1) both, sway 6s ease-in-out infinite alternate; animation-delay: calc(.9s + var(--i) * 55ms), calc(2s + var(--i) * 230ms); }
-@keyframes grow { from { transform: scaleY(0); } }
-@keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+/* Con foto: los nombres arriba, en el cielo, y lo demás abajo, para que las caras queden libres */
+.hero { --sierra: min(29svh, 62vw, 380px); }
+@media (min-width: 800px) { .hero { --sierra: min(36svh, 23vw); } }
+.hero.has-photo { place-items: stretch center; padding: max(6.5svh, 44px) 16px calc(var(--sierra) * .93 + 6px); }
+.hero.has-photo .hero-inner { display: flex; flex-direction: column; width: 100%; }
+.hero.has-photo .names { font-size: calc(min(15vw, 8svh, 7rem) * var(--ns, 1)); }
+.hero.has-photo #heroGreeting { margin-bottom: 4px; }
+.hero.has-photo .hero-date { margin-top: auto; padding-top: max(24svh, 152px); }
+.hero.has-photo .countdown { margin-top: 14px; }
+.hero.has-photo .hero-date, .hero.has-photo .hero-place, .hero.has-photo .for-label, .hero.has-photo .for-text { text-shadow: 0 1px 10px rgba(0, 0, 0, .55); }
+
+/* Sombra: suave en las caras, más firme detrás de la fecha */
+.hero.has-photo:not(.veiled) .hero-shade { background: linear-gradient(180deg, rgba(20, 14, 6, .5), rgba(20, 14, 6, .3) 26%, rgba(20, 14, 6, .16) 38%, rgba(20, 14, 6, .62) 52%, rgba(20, 14, 6, .62) 88%); }
+/* Con enlace personal hay más texto: la sierra baja un poco y todo cabe en la pantalla */
+.hero.has-photo:has(.hero-for:not([hidden])) { --sierra: min(21svh, 50vw, 380px); }
+.hero.has-photo .hero-for { margin-top: 14px; }
+.hero.has-photo .for-label { letter-spacing: .14em; }
+.hero.has-photo .for-name { font-size: clamp(1.5rem, 3.4svh, 2.4rem); }
+
+/* Pantallas anchas: el texto va a un lado y la pareja queda libre */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .hero.has-photo { place-items: center start; padding: 24px 0 calc(var(--sierra) * .82) 2.5vw; }
+  .hero.has-photo .hero-inner { width: 29vw; }
+  .hero.has-photo .names { font-size: calc(min(6.2vw, 11svh) * var(--ns, 1)); }
+  .hero.has-photo .hero-date { margin-top: 0; padding-top: 14px; font-size: clamp(1.1rem, 1.7vw, 1.8rem); }
+  .hero.has-photo .countdown { gap: 8px; }
+  .hero.has-photo:not(.veiled) .hero-shade { background: linear-gradient(90deg, rgba(20, 14, 6, .68), rgba(20, 14, 6, .58) 26%, rgba(20, 14, 6, .1) 44%, rgba(20, 14, 6, .1)); }
+}
+
+/* La sierra en acuarela, al pie de la portada */
+.landscape { position: absolute; left: 0; right: 0; bottom: -1px; height: var(--sierra); z-index: -1; pointer-events: none; }
+.landscape .layer { position: absolute; inset: 0; animation: rise-layer 1.6s cubic-bezier(.2, .7, .2, 1) both; }
+.landscape img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; max-width: none; }
+.landscape::after { content: ''; position: absolute; inset: 76% 0 0; background: linear-gradient(180deg, transparent, var(--bg) 96%); }
+@keyframes rise-layer { from { transform: translateY(60px); opacity: 0; } }
 
 .hero-inner { position: relative; max-width: 760px; animation: rise 1s ease both; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
@@ -142,7 +154,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; margin: 0; }
 /* Secciones */
 .section { padding: 20px 16px 64px; max-width: 1040px; margin: 0 auto; text-align: center; }
 .section.intro { padding-top: 72px; }
-.section > .divider { margin-bottom: 26px; }
 .section.alt { max-width: none; background: var(--bg-alt); }
 .section.alt > * { max-width: 1040px; margin-left: auto; margin-right: auto; }
 .section h2 { font-size: clamp(2.2rem, 7vw, 3.2rem); margin-bottom: 8px; color: var(--title); }
@@ -252,20 +263,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
 }
 
 /* Separadores campiranos (pinos, cercas, montañas) */
-.divider { display: block; width: 100%; height: clamp(70px, 11vw, 130px); margin: 0 auto; overflow: visible; pointer-events: none; }
-.divider .ground { fill: var(--n-ground); opacity: .7; }
-.divider .ridge { fill: none; stroke: var(--n-mid); stroke-width: 2; stroke-dasharray: 2400; stroke-dashoffset: 2400; transition: stroke-dashoffset 2.2s ease; }
-.divider .ridge-fill { fill: var(--n-far); opacity: 0; transition: opacity 1.4s ease .8s; }
-.divider .el { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); opacity: 0; transition: transform .8s cubic-bezier(.3, 1.4, .5, 1), opacity .4s; transition-delay: calc(var(--i) * 70ms); }
-.divider .post { transform-origin: 50% 100%; }
-.divider .rail { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0); transition: transform 1.2s ease; transition-delay: calc(var(--i) * 70ms + .3s); }
-.divider .sunline { opacity: 0; transform: translateY(20px); transition: 1.4s ease .4s; transform-box: fill-box; }
-.divider.in .ridge { stroke-dashoffset: 0; }
-.divider.in .ridge-fill { opacity: .5; }
-.divider.in .el { transform: none; opacity: 1; }
-.divider.in .rail { transform: none; }
-.divider.in .sunline { opacity: .9; transform: none; }
-.divider.in .sway { animation: sway 5s ease-in-out infinite alternate; animation-delay: calc(var(--i) * 300ms + 1.2s); transform-box: fill-box; transform-origin: 50% 100%; }
 
 /* Historia y galería */
 .story { max-width: 680px; margin: 22px auto 0; font: 400 clamp(1.15rem, 3.4vw, 1.35rem)/1.75 var(--serif); text-align: left; }
@@ -295,11 +292,16 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
 .bm.cta { background: var(--accent); color: #fff; border-color: var(--accent); }
 .to-top { position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 15; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; text-decoration: none; font-size: 1.3rem; box-shadow: var(--shadow); opacity: 0; transform: translateY(20px); pointer-events: none; transition: .3s; }
 .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+/* Separadores en acuarela: se pintan del centro hacia los lados */
+.section > .divider { width: min(520px, 88%); margin: 0 auto 26px; pointer-events: none; }
+.divider img { display: block; width: 100%; height: auto; clip-path: inset(0 50%); transition: clip-path 1.5s cubic-bezier(.2, .7, .2, 1); }
+.divider.in img { clip-path: inset(0); }
+.section > .divider.sep-2 { transform-origin: 50% 0; animation: brisa 6s ease-in-out infinite alternate; }
+@keyframes brisa { from { transform: skewX(-1.4deg); } to { transform: skewX(1.4deg); } }
 @media (prefers-reduced-motion: reduce) {
+  .divider img { clip-path: none; transition: none; }
   .reveal { opacity: 1; transform: none; }
   * { animation: none !important; }
-  .divider .el, .divider .rail, .divider .sunline { transform: none; opacity: 1; transition: none; }
-  .divider .ridge { stroke-dashoffset: 0; transition: none; }
 }
 
 /* Invitación con lugares fijos (sin elegir acompañantes) */
@@ -400,7 +402,7 @@ body.locked { overflow: hidden; }
 .cal-hint { margin: 14px 0 8px !important; font-size: .9rem; }
 .cal-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cal-mini .btn-cal { padding: 9px 8px; font-size: .82rem; gap: .4em; box-shadow: none; }
-.cal-mini .btn-cal span { min-width: 22px; height: 22px; font-size: .68rem; }
+.cal-mini .btn-cal span { min-width: 22px; height: 22px; font-size: .72rem; }
 #cardWhen { scroll-margin-top: 80px; }
 
 /* Hashtags del pie */

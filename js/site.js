@@ -26,6 +26,10 @@
     // Todos ven la invitación completa. El saludo personal sale si vienen con su enlace o ya respondieron aquí.
     personalize();
     if (mem && guest && mem.phone) verifyRsvp(mem.phone);
+    // Un enlace directo (por ejemplo #confirmar) baja a su sección cuando la página ya tiene su tamaño final
+    const destino = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (destino) destino.scrollIntoView({ behavior: 'instant' });
+    window.Puerta.listo(cfg, guest);
     $('#loading').classList.add('out');
   }
 
@@ -233,8 +237,6 @@
       if (el) el.hidden = true;
       if (id === 'historia') showIf('#navHistoria', false);
     });
-
-    heroPines();
     addDividers();
     renderBookmarks();
     setupReveal();
@@ -267,69 +269,15 @@
     lb.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) lbShow(lbIdx + (dx < 0 ? 1 : -1)); x0 = null; });
   }
 
-  /* -------- Paisaje: pinos que crecen en la portada -------- */
-  function rand(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
-
-  function heroPines() {
-    const g = $('#heroPines');
-    if (!g || g.dataset.done) return;
-    g.dataset.done = '1';
-    const r = rand(7);
-    let html = '';
-    const xs = [];
-    for (let x = 10; x < 1440; x += 26 + r() * 46) {
-      if (x > 470 && x < 970 && r() < 0.75) continue; // claro en el centro para el texto
-      xs.push(x);
-    }
-    xs.forEach((x, i) => {
-      const sc = 0.75 + r() * 0.9;
-      const y = 362 + Math.sin(x / 140) * 8 + r() * 10;
-      const shade = ['var(--n-pine)', 'var(--n-front)', 'var(--n-pine)'][Math.floor(r() * 3)];
-      html += '<g transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ') scale(' + sc.toFixed(2) + ')"><g class="pine-g" style="--i:' + i + '"><use href="#pineShape" style="fill:' + shade + '"/></g></g>';
-    });
-    g.insertAdjacentHTML('beforeend', html);
-  }
-
-  /* -------- Separadores entre secciones (estilo campirano) -------- */
-  const PINE = 'M0-62 L-11-38 L-6-38 L-16-18 L-9-18 L-21 4 L21 4 L9-18 L16-18 L6-38 L11-38Z';
-
-  function dividerSvg(kind, seed) {
-    const r = rand(seed * 31 + 3);
-    let h = '<svg class="divider" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMax meet" aria-hidden="true">';
-    const pine = (x, y, s, i, c) => '<g transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ') scale(' + s.toFixed(2) + ')"><g class="el" style="--i:' + i + '"><g class="sway" style="--i:' + i + '"><path d="' + PINE + '" style="fill:' + c + '"/><rect x="-2.5" y="4" width="5" height="8" fill="#6b5a44"/></g></g></g>';
-    if (kind === 0) {
-      // Bosque de pinos sobre una loma
-      h += '<path class="ground" d="M0 122 Q300 104 600 116 T1200 112 L1200 130 L0 130Z"/>';
-      let i = 0;
-      for (let x = 300; x < 900; x += 26 + r() * 30) {
-        const k = Math.sin(((x - 300) / 600) * Math.PI);
-        h += pine(x, 118 - k * 8, 0.8 + k * 0.7 + r() * 0.2, i++, r() < 0.5 ? 'var(--n-pine)' : 'var(--n-pine2)');
-      }
-    } else if (kind === 1) {
-      // Cerca de rancho con pinos a los lados
-      h += '<path class="ground" d="M0 124 Q600 110 1200 124 L1200 130 L0 130Z"/>';
-      let i = 0;
-      for (let x = 380; x <= 820; x += 55) h += '<g class="el post" style="--i:' + i++ + '"><rect x="' + (x - 3) + '" y="86" width="6" height="34" rx="1" fill="#8a6b4a"/></g>';
-      h += '<rect class="rail" style="--i:2" x="380" y="93" width="440" height="4" rx="2" fill="#a07e58"/><rect class="rail" style="--i:4" x="380" y="106" width="440" height="4" rx="2" fill="#a07e58"/>';
-      [[290, 1.5], [336, 1.1], [870, 1.35], [914, 0.95], [250, 0.9], [955, 1.2]].forEach(([x, s], k) => { h += pine(x, 120, s, k + 3, 'var(--n-pine)'); });
-    } else {
-      // Cordillera con sol y pinos al frente
-      h += '<g class="sunline"><circle cx="760" cy="62" r="18" fill="#f1d7a2" opacity=".8"/></g>';
-      const ridge = 'M260 122 L380 70 L450 98 L560 46 L650 96 L740 66 L860 112 L940 122';
-      h += '<path class="ridge-fill" d="' + ridge + ' Z"/><path class="ridge" d="' + ridge + '"/>';
-      h += '<path class="ground" d="M200 124 Q600 112 1000 124 L1000 130 L200 130Z"/>';
-      let i = 0;
-      [430, 470, 520, 690, 730, 770].forEach((x) => { h += pine(x, 122, 0.8 + r() * 0.45, i++, 'var(--n-pine)'); });
-    }
-    return h + '</svg>';
-  }
+  /* -------- Separadores en acuarela entre secciones -------- */
+  const SEPARADORES = [['sep-1', 340], ['sep-2', 300], ['sep-3', 268]];
 
   function addDividers() {
     let n = 0;
     $$('main > section').forEach((sec) => {
       if (sec.id === 'bienvenida' || sec.querySelector(':scope > .divider')) return;
-      sec.insertAdjacentHTML('afterbegin', dividerSvg(n % 3, n + 1));
-      n++;
+      const [nombre, alto] = SEPARADORES[n++ % SEPARADORES.length];
+      sec.insertAdjacentHTML('afterbegin', '<div class="divider ' + nombre + '" aria-hidden="true"><img src="img/' + nombre + '.webp" width="1280" height="' + alto + '" loading="lazy" alt=""></div>');
     });
   }
 
